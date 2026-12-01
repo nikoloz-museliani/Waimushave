@@ -36,10 +36,10 @@ export default function JobDetails() {
     setBusy(true)
     setError('')
     try {
-      const data = await api<{ job: Job }>(`/jobs/${id}/accept`, { method: 'POST' })
+      const data = await api<{ job: Job }>(`/jobs/${id}/apply`, { method: 'POST' })
       setJob(data.job)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not accept this job')
+      setError(err instanceof Error ? err.message : 'Could not apply for this job')
     } finally {
       setBusy(false)
     }
@@ -65,19 +65,24 @@ export default function JobDetails() {
               <>
                 <p className="muted">
                   {t(
-                    'Accepting assigns this job to you immediately. Check the details before you commit.',
+                    job.hasApplied
+                      ? 'Application sent. Waiting for the poster to choose a worker.'
+                      : 'Apply to share your public resume with the poster. They will choose a worker.',
                   )}
                 </p>
-                <button className="primary" onClick={accept} disabled={busy}>
-                  {t(busy ? 'Accepting…' : 'Accept this job')}
+                <button className="primary" onClick={accept} disabled={busy || job.hasApplied}>
+                  {t(job.hasApplied ? 'Applied' : busy ? 'Applying…' : 'Apply for this job')}
                 </button>
               </>
             ))}
-          {job.acceptedBy?._id === user?._id && (
+          {user && job.acceptedBy?._id === user._id && (
             <p role="status">
-              {t('You accepted this job.')}
+              {t('The poster selected you for this job.')}
               <Link to="/accepted-jobs">{t('Open My jobs →')}</Link>
             </p>
+          )}
+          {user && job.hasApplied && job.status !== 'open' && job.acceptedBy?._id !== user._id && (
+            <p role="status">{t('Another worker was selected.')}</p>
           )}
         </JobCard>
       ) : (

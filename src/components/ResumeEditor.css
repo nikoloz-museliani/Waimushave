@@ -1,0 +1,27 @@
+.resume-editor,
+.resume-editor fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.resume-editor fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+.resume-editor legend {
+  padding: 0 8px;
+}
+.resume-editor button {
+  justify-self: start;
+}
+.resume-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .resume-dates {
+    grid-template-columns: 1fr;
+  }
+}

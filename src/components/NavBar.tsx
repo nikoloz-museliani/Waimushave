@@ -2,7 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { usePreferences } from '../context/usePreferences'
 import ToggleSwitch from './ToggleSwitch'
-import './NavBar.css'
+import './navbar.css'
 
 export default function NavBar() {
   const { user, logout } = useAuth()
@@ -55,7 +55,7 @@ export default function NavBar() {
         </NavLink>
         <NavLink to="/accepted-jobs">
           <span aria-hidden="true">✓</span>
-          <span className="nav-label-desktop">{t('Accepted / finished jobs')}</span>
+          <span className="nav-label-desktop">{t('Applications / assigned jobs')}</span>
           <span className="nav-label-mobile">{t('Accepted jobs')}</span>
         </NavLink>
         <NavLink className="post-nav-link" to="/post">

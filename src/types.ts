@@ -1,4 +1,21 @@
-export interface User {
+export interface ResumeEntry {
+  title: string
+  organization: string
+  startDate: string
+  endDate: string
+  description: string
+}
+export interface Resume {
+  headline?: string
+  skills?: string[]
+  experience?: ResumeEntry[]
+  education?: ResumeEntry[]
+  languages?: string
+  website?: string
+}
+export type PublicUser = Omit<User, 'email' | 'phone'>
+
+export interface User extends Resume {
   _id: string
   name: string
   email: string
@@ -38,5 +55,7 @@ export interface Job {
   status: JobStatus
   postedBy: UserRef
   acceptedBy?: UserRef | null
+  hasApplied?: boolean
+  applicantCount?: number
   createdAt: string
 }

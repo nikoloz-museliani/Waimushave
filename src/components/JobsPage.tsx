@@ -3,12 +3,15 @@ import { api } from '../api'
 import { usePreferences } from '../context/usePreferences'
 import type { Job } from '../types'
 import JobCard from './JobCard'
+import JobApplicants from './JobApplicants'
+import { useAuth } from '../context/useAuth'
 import './JobsPage.css'
 
 // Both screens share the same list behavior. Only the endpoint and available
 // actions differ; the route passes an explicit mode rather than hiding tabs.
 export default function JobsPage({ mode }: { mode: 'posted' | 'accepted' }) {
   const { t } = usePreferences()
+  const { user } = useAuth()
   const [jobs, setJobs] = useState<Job[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -79,22 +82,46 @@ export default function JobsPage({ mode }: { mode: 'posted' | 'accepted' }) {
                 {t('Delete')}
               </button>
             )}
-            {job.status === 'in_progress' && (
-              <button disabled={busy} onClick={() => updateJob(job, 'complete')}>
-                {t('Mark as done')}
-              </button>
+            {mode === 'posted' && (
+              <JobApplicants
+                job={job}
+                onBusyChange={setBusy}
+                onSelected={(updated) => {
+                  setJobs((previous) =>
+                    previous.map((item) => (item._id === updated._id ? updated : item)),
+                  )
+                  setRefresh((value) => value + 1)
+                }}
+              />
             )}
+            {mode === 'accepted' && job.status === 'open' && (
+              <p role="status">
+                {t('Application sent. Waiting for the poster to choose a worker.')}
+              </p>
+            )}
+            {mode === 'accepted' && job.status !== 'open' && job.acceptedBy?._id !== user?._id && (
+              <p>{t('Another worker was selected.')}</p>
+            )}
+            {job.status === 'in_progress' &&
+              (mode === 'posted' || job.acceptedBy?._id === user?._id) && (
+                <button disabled={busy} onClick={() => updateJob(job, 'complete')}>
+                  {t('Mark as done')}
+                </button>
+              )}
           </JobCard>
         ))}
       </div>
     )
   }
-  const current = jobs.filter((job) => job.status === 'in_progress')
-  const finished = jobs.filter((job) => job.status === 'done')
+  const current = jobs.filter(
+    (job) => job.status === 'in_progress' && job.acceptedBy?._id === user?._id,
+  )
+  const finished = jobs.filter((job) => job.status === 'done' && job.acceptedBy?._id === user?._id)
+  const applications = jobs.filter((job) => job.acceptedBy?._id !== user?._id)
   return (
     <div className="jobs-page">
       <div className="page-heading">
-        <h1>{t(mode === 'posted' ? 'My jobs' : 'Accepted / finished jobs')}</h1>
+        <h1>{t(mode === 'posted' ? 'My jobs' : 'Applications / assigned jobs')}</h1>
         <button disabled={busy} onClick={() => setRefresh(refresh + 1)}>
           {t('Refresh jobs')}
         </button>
@@ -114,6 +141,12 @@ export default function JobsPage({ mode }: { mode: 'posted' | 'accepted' }) {
         </section>
       ) : (
         <>
+          <section>
+            <h2>
+              {t('Applications')} ({applications.length})
+            </h2>
+            {applications.length ? cards(applications) : <p>{t('No applications yet.')}</p>}
+          </section>
           <section>
             <h2>
               {t('Current jobs')} ({current.length})

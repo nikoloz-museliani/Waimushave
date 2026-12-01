@@ -70,3 +70,40 @@ New pages: /my-jobs (your listings), /accepted-jobs (taken/completed work), /pro
 Read docs/SEO.md for production URL setup and the remaining server-rendering/hosting requirements. The app is still a client-rendered React SPA, not a complete SSR migration.
 
 Install: keep server/.env and server/uploads, run npm ci in both the root and server, then run npm run dev in each directory. No database migration is required. No live email verification, payments or messaging are added.
+
+## Resumes and job applications
+
+On **Profile**, users can save a professional headline, about section, skills,
+experience, education, languages and a portfolio URL. Experience and education
+support up to 15 entries each. These fields appear on the public profile; account
+email, phone and password hashes are excluded from that response. Public job
+contact information still follows the existing job visibility rules.
+
+**Apply for this job** submits interest without assigning the job. In **My jobs**,
+the poster opens **Applicants**, follows **Review resume**, and selects **Choose
+worker**. Only that selection moves the job to `in_progress`. Other applications
+remain visible in the applicants' **Applications / assigned jobs** page with their
+outcome. Existing assigned and completed jobs retain their worker. Resume fields
+and application arrays default to empty, so no data rewrite is required.
+
+API additions:
+
+- `POST /api/jobs/:id/apply`: authenticated, non-owner, open jobs only; repeated
+  applications are idempotent. The old `/accept` route is an alias for applying.
+- `GET /api/jobs/:id/applicants`: poster-only applicant summaries; profile links
+  use the existing public `/api/users/:id` endpoint.
+- `POST /api/jobs/:id/select` with `{ "applicantId": "..." }`: poster-only,
+  requires an existing application and checks open status in the same atomic
+  database update. A second selection cannot overwrite the selected worker.
+- `GET /api/jobs/mine/accepted` now includes pending and unsuccessful applications
+  as well as assigned jobs. General job responses expose `hasApplied` and a
+  poster-only `applicantCount`, never the list of applicant IDs.
+
+Run `npm run lint`, `npm run build`, `npm --prefix server run build` and
+`npm --prefix server test`. Resume/application tests exercise schemas, validation,
+real HTTP handlers and signed authentication with an in-memory database adapter;
+they do not replace an integration test against a running MongoDB instance.
+For a manual full-stack check, use three accounts: one poster and two applicants.
+Apply with both, inspect their resumes as the poster, select one, and verify that
+only the selected worker can complete the job. Restart both frontend and backend
+after pulling this change. GitHub Pages' separate demo branch is unaffected.

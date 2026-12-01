@@ -106,7 +106,7 @@ export default function JobCard({
         </div>
         {job.acceptedBy && (
           <div className="accepted-person">
-            <span className="eyebrow">{t('ACCEPTED BY')}</span>
+            <span className="eyebrow">{t('SELECTED WORKER')}</span>
             <strong>{job.acceptedBy.name}</strong>
             <Link to={`/people/${job.acceptedBy._id}`}>{t('View profile →')}</Link>
           </div>

@@ -17,3 +17,29 @@
     font-size: 22px;
   }
 }
+
+.resume-section {
+  margin-top: 28px;
+}
+.resume-entry {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.public-profile .resume-entry h3 {
+  font-size: 1.1rem;
+}
+.resume-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin-top: 16px;
+}
+.resume-skills li {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}

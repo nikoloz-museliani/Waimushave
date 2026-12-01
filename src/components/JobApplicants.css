@@ -1,0 +1,26 @@
+.job-applicants {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.job-applicants > button {
+  justify-self: start;
+}
+.job-applicants ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.job-applicants li {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.job-applicants li button {
+  justify-self: start;
+}

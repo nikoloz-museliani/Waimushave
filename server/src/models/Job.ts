@@ -23,7 +23,15 @@ const jobSchema = new Schema(
 
     startDate: Date,
 
-    // open -> in_progress (someone accepted) -> done
+    // Applications do not close the job; only the poster can choose a worker.
+    applicants: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+      select: false,
+      index: true,
+    },
+
+    // open -> in_progress (poster selected a worker) -> done
     status: { type: String, enum: ['open', 'in_progress', 'done'], default: 'open', index: true },
     postedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     acceptedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
